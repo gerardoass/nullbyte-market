@@ -182,13 +182,55 @@ export default {
     if (path === "/api/products" && request.method === "GET") {
       try {
         await ensureSchema(env);
+        // No enviar imágenes codificadas en Base64 junto con los datos del catálogo.
         const result = await executeSQL(
           env,
-          "SELECT id, title, category, description, price, image, fileName FROM products ORDER BY id DESC"
+          "SELECT id, title, category, description, price, CASE WHEN substr(image, 1, 5) = 'data:' THEN 'uploaded' ELSE image END AS image, fileName FROM products ORDER BY id DESC"
         );
-        return json(resultRows(result));
+        return new Response(JSON.stringify(resultRows(result)), {
+          status: 200,
+          headers: {
+            ...CORS_HEADERS,
+            "Cache-Control": "no-store",
+          },
+        });
       } catch (error) {
         return json({ error: error.message || "No se pudo cargar el catálogo." }, 500);
+      }
+    }
+
+    // Las imágenes se entregan en una petición independiente al acercarse su tarjeta a pantalla.
+    const productImageRoute = path.match(/^\/api\/products\/(\d+)\/image$/);
+    if (productImageRoute && request.method === "GET") {
+      const productId = Number(productImageRoute[1]);
+      if (!Number.isSafeInteger(productId) || productId <= 0) {
+        return json({ error: "Identificador de producto no válido." }, 400);
+      }
+
+      try {
+        await ensureSchema(env);
+        const result = await executeSQL(
+          env,
+          "SELECT image FROM products WHERE id = ? LIMIT 1",
+          [productId]
+        );
+        const imageValue = String(resultRows(result)[0]?.image || "");
+        const match = imageValue.match(/^data:(image\/(?:png|jpeg|webp|gif|svg\+xml|avif|bmp));base64,([A-Za-z0-9+/=\s]+)$/i);
+        if (!match) return json({ error: "La imagen del producto no está disponible." }, 404);
+
+        const binary = atob(match[2].replace(/\s/g, ""));
+        const imageBytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+        return new Response(imageBytes, {
+          status: 200,
+          headers: {
+            ...CORS_HEADERS,
+            "Content-Type": match[1].toLowerCase(),
+            "Cache-Control": "public, max-age=60",
+            "X-Content-Type-Options": "nosniff",
+          },
+        });
+      } catch (error) {
+        return json({ error: error.message || "No se pudo cargar la imagen." }, 500);
       }
     }
 
@@ -254,22 +296,32 @@ export default {
         const category = String(data.category || "").trim().slice(0, 60);
         const description = String(data.description || "").trim().slice(0, 2000);
         const price = Number(data.price);
-        const image = String(data.image || "custom");
+        const hasImageUpdate = Object.prototype.hasOwnProperty.call(data, "image");
+        const image = hasImageUpdate ? String(data.image || "custom") : null;
         const fileName = String(data.fileName || "").slice(0, 255);
 
         if (!title || !category || !description || !Number.isFinite(price) || price < 0) {
           return json({ error: "Los datos del producto no son válidos." }, 400);
         }
-        if (image.length > 1_500_000) {
+        if (hasImageUpdate && image.length > 1_500_000) {
           return json({ error: "La imagen supera el tamaño permitido." }, 413);
         }
 
-        await executeSQL(
-          env,
-          "UPDATE products SET title = ?, category = ?, description = ?, price = ?, image = ?, fileName = ? WHERE id = ?",
-          [title, category, description, price, image, fileName, productId],
-          false
-        );
+        if (hasImageUpdate) {
+          await executeSQL(
+            env,
+            "UPDATE products SET title = ?, category = ?, description = ?, price = ?, image = ?, fileName = ? WHERE id = ?",
+            [title, category, description, price, image, fileName, productId],
+            false
+          );
+        } else {
+          await executeSQL(
+            env,
+            "UPDATE products SET title = ?, category = ?, description = ?, price = ?, fileName = ? WHERE id = ?",
+            [title, category, description, price, fileName, productId],
+            false
+          );
+        }
         return json({ success: true });
       } catch (error) {
         return json({ error: error.message || "No se pudo modificar el producto." }, 500);
