@@ -32,8 +32,8 @@ jobs:
           const fs = require('node:fs');
           const parser = require('@babel/parser');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-            .filter(([, attrs]) => /type\\s*=\\s*["']text\\/babel["']/i.test(attrs))
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+            .filter(([, attrs]) => /type\s*=\s*["']text\/babel["']/i.test(attrs))
             .map(([, , code]) => code);
 
           if (!scripts.length) {
@@ -49,10 +49,10 @@ jobs:
                 plugins: ['jsx'],
                 errorRecovery: false
               });
-              console.log(`JSX script ${index + 1}: syntax OK`);
+              console.log(\`JSX script \${index + 1}: syntax OK\`);
             } catch (error) {
               failed = true;
-              console.error(`JSX script ${index + 1}: ${error.message}`);
+              console.error(\`JSX script \${index + 1}: \${error.message}\`);
             }
           });
 
