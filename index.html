@@ -351,8 +351,11 @@
     /* Evita recalcular y pintar todo el contenido lejano mientras se desplaza la página. */
     .product-card,.process-step,.section-heading,.security-banner {
       content-visibility: auto;
-      contain-intrinsic-size: auto 480px;
     }
+    .product-card { contain-intrinsic-size: auto 490px; }
+    .process-step { contain-intrinsic-size: auto 235px; }
+    .section-heading { contain-intrinsic-size: auto 125px; }
+    .security-banner { contain-intrinsic-size: auto 115px; }
     .product-art-image-slot {
       position: absolute;
       inset: 0;
