@@ -1,3 +1,5 @@
+const ADMIN_USERNAME = "gerarzdx";
+
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -157,15 +159,15 @@ export default {
     }
 
     if (path === "/api/login" && request.method === "POST") {
-      if (!env.ADMIN_USERNAME || !env.ADMIN_PASSWORD || !env.SESSION_SECRET) {
+      if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) {
         return json({ error: "Falta configurar la autenticación del administrador en Cloudflare." }, 500);
       }
       try {
         const data = await request.json();
-        if (data.username !== env.ADMIN_USERNAME || data.password !== env.ADMIN_PASSWORD) {
+        if (data.username !== ADMIN_USERNAME || data.password !== env.ADMIN_PASSWORD) {
           return json({ error: "Usuario o contraseña incorrectos." }, 401);
         }
-        const token = await createSession(env.ADMIN_USERNAME, env.SESSION_SECRET);
+        const token = await createSession(ADMIN_USERNAME, env.SESSION_SECRET);
         return json({ success: true, token });
       } catch {
         return json({ error: "No se pudo procesar el inicio de sesión." }, 400);
