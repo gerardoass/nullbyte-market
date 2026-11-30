@@ -49,10 +49,10 @@ jobs:
                 plugins: ['jsx'],
                 errorRecovery: false
               });
-              console.log(\`JSX script \${index + 1}: syntax OK\`);
+              console.log('JSX script ' + (index + 1) + ': syntax OK');
             } catch (error) {
               failed = true;
-              console.error(\`JSX script \${index + 1}: \${error.message}\`);
+              console.error('JSX script ' + (index + 1) + ': ' + error.message);
             }
           });
 
