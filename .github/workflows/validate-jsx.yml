@@ -53,7 +53,7 @@ jobs:
             } catch (error) {
               failed = true;
               console.error('JSX script ' + (index + 1) + ': ' + error.message);
-              const lines = code.split('\\n');
+              const lines = code.split('\n');
               const line = lines[error.loc.line - 1] || '';
               const col = error.loc.column;
               console.error('Context: ' + line.slice(Math.max(0, col - 180), col + 180));
