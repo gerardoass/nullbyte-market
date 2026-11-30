@@ -2,7 +2,7 @@ const ADMIN_USERNAME = "gerarzdx";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Content-Type": "application/json; charset=utf-8",
 };
@@ -222,6 +222,57 @@ export default {
         return json({ success: true });
       } catch (error) {
         return json({ error: error.message || "No se pudo guardar el producto." }, 500);
+      }
+    }
+
+    const productRoute = path.match(/^\/api\/products\/(\d+)$/);
+    if (productRoute && (request.method === "PUT" || request.method === "DELETE")) {
+      if (!await verifySession(request, env.SESSION_SECRET || "")) {
+        return json({ error: "Sesión no válida o expirada." }, 401);
+      }
+
+      const productId = Number(productRoute[1]);
+      if (!Number.isSafeInteger(productId) || productId <= 0) {
+        return json({ error: "Identificador de producto no válido." }, 400);
+      }
+
+      try {
+        await ensureSchema(env);
+
+        if (request.method === "DELETE") {
+          await executeSQL(
+            env,
+            "DELETE FROM products WHERE id = ?",
+            [productId],
+            false
+          );
+          return json({ success: true });
+        }
+
+        const data = await request.json();
+        const title = String(data.title || "").trim().slice(0, 150);
+        const category = String(data.category || "").trim().slice(0, 60);
+        const description = String(data.description || "").trim().slice(0, 2000);
+        const price = Number(data.price);
+        const image = String(data.image || "custom");
+        const fileName = String(data.fileName || "").slice(0, 255);
+
+        if (!title || !category || !description || !Number.isFinite(price) || price < 0) {
+          return json({ error: "Los datos del producto no son válidos." }, 400);
+        }
+        if (image.length > 1_500_000) {
+          return json({ error: "La imagen supera el tamaño permitido." }, 413);
+        }
+
+        await executeSQL(
+          env,
+          "UPDATE products SET title = ?, category = ?, description = ?, price = ?, image = ?, fileName = ? WHERE id = ?",
+          [title, category, description, price, image, fileName, productId],
+          false
+        );
+        return json({ success: true });
+      } catch (error) {
+        return json({ error: error.message || "No se pudo modificar el producto." }, 500);
       }
     }
 
