@@ -12,7 +12,105 @@
     .admin-product-actions .admin-danger:hover { color: white; background: var(--red); }
     .admin-status { margin: 12px 0 0; color: #287345; font: 10px var(--mono); line-height: 1.5; }
     .admin-empty { padding: 18px; color: #77746f; background: #deddd7; font-size: 12px; }
-    @media (max-width: 980px) {       .hero { grid-template-columns: 1fr; gap: 70px; padding-top: 80px; }       .terminal-card { justify-self: start; width: 570px; max-width: 100%; }       .product-grid { grid-template-columns: repeat(2,1fr); }       .section-heading { align-items: start; flex-direction: column; }       .section-heading > p { width: 100%; max-width: 520px; }       footer { flex-wrap: wrap; }       footer > small { margin-left: 0; width: 100%; }     }     @media (max-width: 700px) {       .site-header { height: 70px; padding: 0 20px; }       .menu-button { display: grid; }       .nav-links { position: absolute; top: 70px; left: 0; right: 0; padding: 25px 20px; display: none; align-items: stretch; flex-direction: column; gap: 22px; background: var(--paper-light); border-bottom: 1px solid var(--line); }       .nav-links.is-open { display: flex; }       .hero { min-height: auto; padding: 70px 24px 80px; }       .hero h1 { font-size: clamp(55px,18vw,82px); }       .hero-copy > p { font-size: 16px; }       .hero-actions { align-items: stretch; flex-direction: column; gap: 12px; }       .text-button { align-self: start; }       .hero-trust { align-items: start; flex-direction: column; gap: 12px; }       .terminal-body { padding: 20px; font-size: 9px; }       .terminal-visual { height: 170px; }       .catalog-section,.process-section { padding: 80px 24px; }       .catalog-tools { align-items: stretch; flex-direction: column; gap: 18px; }       .product-grid { grid-template-columns: 1fr; }       .product-art { height: 250px; }       .process-grid { grid-template-columns: 1fr; }       .process-step,.process-step + .process-step { padding: 35px 0; border-right: 0; border-bottom: 1px solid #38383a; }       .process-step:last-child { border-bottom: 0; }       .process-step h3 { margin-top: 25px; }       .security-banner { padding: 23px; align-items: stretch; flex-direction: column; gap: 24px; }       .security-banner button { justify-content: space-between; }       footer { padding: 45px 24px; align-items: start; flex-direction: column; gap: 25px; }       .product-modal,.admin-modal { padding: 42px 24px 28px; }       .modal-purchase { align-items: stretch; flex-direction: column; gap: 20px; }       .form-row,.upload-row { grid-template-columns: 1fr; }     }     @media (prefers-reduced-motion: reduce) {       html { scroll-behavior: auto; }       *,*:before,*:after { transition: none !important; }     }   </style> </head> <body>   <div id="root"></div>    <script type="text/babel">     const { useState, useMemo, useEffect } = React;      const CLOUDFLARE_WORKER_URL = "https://nullbyte-api.listagerardo2.workers.dev/";     const categories = ["TODOS", "NEGOCIOS", "PRODUCTIVIDAD", "SOPORTE"];     const whatsappNumber = "51925542862";
+    @media (max-width: 980px) {       .hero { grid-template-columns: 1fr; gap: 70px; padding-top: 80px; }       .terminal-card { justify-self: start; width: 570px; max-width: 100%; }       .product-grid { grid-template-columns: repeat(2,1fr); }       .section-heading { align-items: start; flex-direction: column; }       .section-heading > p { width: 100%; max-width: 520px; }       footer { flex-wrap: wrap; }       footer > small { margin-left: 0; width: 100%; }     }     @media (max-width: 700px) {       .site-header { height: 70px; padding: 0 20px; }       .menu-button { display: grid; }       .nav-links { position: absolute; top: 70px; left: 0; right: 0; padding: 25px 20px; display: none; align-items: stretch; flex-direction: column; gap: 22px; background: var(--paper-light); border-bottom: 1px solid var(--line); }       .nav-links.is-open { display: flex; }       .hero { min-height: auto; padding: 70px 24px 80px; }       .hero h1 { font-size: clamp(55px,18vw,82px); }       .hero-copy > p { font-size: 16px; }       .hero-actions { align-items: stretch; flex-direction: column; gap: 12px; }       .text-button { align-self: start; }       .hero-trust { align-items: start; flex-direction: column; gap: 12px; }       .terminal-body { padding: 20px; font-size: 9px; }       .terminal-visual { height: 170px; }       .catalog-section,.process-section { padding: 80px 24px; }       .catalog-tools { align-items: stretch; flex-direction: column; gap: 18px; }       .product-grid { grid-template-columns: 1fr; }       .product-art { height: 250px; }       .process-grid { grid-template-columns: 1fr; }       .process-step,.process-step + .process-step { padding: 35px 0; border-right: 0; border-bottom: 1px solid #38383a; }       .process-step:last-child { border-bottom: 0; }       .process-step h3 { margin-top: 25px; }       .security-banner { padding: 23px; align-items: stretch; flex-direction: column; gap: 24px; }       .security-banner button { justify-content: space-between; }       footer { padding: 45px 24px; align-items: start; flex-direction: column; gap: 25px; }       .product-modal,.admin-modal { padding: 42px 24px 28px; }       .modal-purchase { align-items: stretch; flex-direction: column; gap: 20px; }       .form-row,.upload-row { grid-template-columns: 1fr; }     }     @media (prefers-reduced-motion: reduce) {       html { scroll-behavior: auto; }       *,*:before,*:after { transition: none !important; }     }   
+    /* NULLBYTE: microinteracciones ligeras basadas solo en transform y opacity. */
+    @keyframes nb-rise-in {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes nb-terminal-in {
+      from { opacity: 0; transform: translate3d(0, 14px, 0) rotate(1.5deg); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) rotate(1.5deg); }
+    }
+    @keyframes nb-backdrop-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes nb-modal-in {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.985); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .hero-copy { animation: nb-rise-in .55s cubic-bezier(.2,.7,.2,1) both; }
+    .terminal-card { animation: nb-terminal-in .62s .08s cubic-bezier(.2,.7,.2,1) both; }
+    .product-card {
+      animation: nb-rise-in .38s cubic-bezier(.2,.7,.2,1) both;
+      backface-visibility: hidden;
+    }
+    .product-card:nth-child(2) { animation-delay: .04s; }
+    .product-card:nth-child(3) { animation-delay: .08s; }
+    .product-card:nth-child(4) { animation-delay: .12s; }
+    .product-card:nth-child(5) { animation-delay: .16s; }
+    .product-card:nth-child(6) { animation-delay: .2s; }
+    .product-card:hover {
+      transform: translate3d(0, -4px, 0);
+      border-color: rgba(231,53,44,.32);
+      box-shadow: 0 14px 30px rgba(20,20,20,.075);
+    }
+    .software-window { transition: transform .28s ease; }
+    .product-card:hover .software-window {
+      transform: perspective(700px) rotateY(-3deg) rotateX(2deg) scale(1.025);
+    }
+    .primary-button,.nav-admin,.admin-submit,.modal-purchase button,
+    .admin-product-actions button,.admin-secondary,.product-bottom button {
+      transition: transform .18s ease, background-color .18s ease,
+        color .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .primary-button:active,.nav-admin:active,.admin-submit:active,
+    .modal-purchase button:active,.admin-product-actions button:active,
+    .admin-secondary:active,.product-bottom button:active {
+      transform: translateY(1px) scale(.99);
+    }
+    .nav-admin:hover,.admin-submit:hover {
+      box-shadow: 0 7px 18px rgba(231,53,44,.16);
+    }
+    .category-tabs button { position: relative; transition: color .18s ease; }
+    .category-tabs button::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 2px;
+      background: var(--red);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .2s ease;
+    }
+    .category-tabs button.active::after { transform: scaleX(1); }
+    .search-box { transition: border-color .18s ease, color .18s ease; }
+    .search-box:focus-within { border-color: var(--red); color: var(--red); }
+    .search-box input:focus { outline: none; }
+    .modal-backdrop { animation: nb-backdrop-in .16s ease-out both; }
+    .admin-modal,.product-modal {
+      scrollbar-width: thin;
+      scrollbar-color: #aaa7a0 transparent;
+      animation: nb-modal-in .2s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .admin-modal::-webkit-scrollbar,.product-modal::-webkit-scrollbar { width: 7px; }
+    .admin-modal::-webkit-scrollbar-thumb,.product-modal::-webkit-scrollbar-thumb {
+      background: #aaa7a0;
+      border: 2px solid var(--paper-light);
+      border-radius: 10px;
+    }
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 3px;
+    }
+    @media (hover: none) {
+      .product-card:hover { transform: none; box-shadow: none; }
+      .product-card:hover .software-window { transform: perspective(700px) rotateY(-7deg) rotateX(3deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-copy,.terminal-card,.product-card,.modal-backdrop,.admin-modal,.product-modal {
+        animation: none !important;
+      }
+      .product-card,.software-window,.primary-button,.nav-admin,.admin-submit,
+      .modal-purchase button,.admin-product-actions button,.admin-secondary,
+      .product-bottom button,.category-tabs button,.category-tabs button::after,.search-box {
+        transition: none !important;
+      }
+    }
+</style> </head> <body>   <div id="root"></div>    <script type="text/babel">     const { useState, useMemo, useEffect } = React;      const CLOUDFLARE_WORKER_URL = "https://nullbyte-api.listagerardo2.workers.dev/";     const categories = ["TODOS", "NEGOCIOS", "PRODUCTIVIDAD", "SOPORTE"];     const whatsappNumber = "51925542862";
      // Limpiar el token persistente que usaba la versión anterior.
      try { sessionStorage.removeItem("nullbyte_session"); } catch (error) {}
      // La tienda siempre debe abrir desde el inicio, incluso al recargar o volver desde otra página.
