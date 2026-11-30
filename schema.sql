@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS products (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  category TEXT NOT NULL,\n  description TEXT NOT NULL,\n  price REAL NOT NULL,\n  image TEXT DEFAULT 'custom',\n  fileName TEXT DEFAULT ''\n);\n
