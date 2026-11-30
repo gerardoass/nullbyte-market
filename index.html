@@ -1,4 +1,17 @@
-<!DOCTYPE html> <html lang="es"> <head>   <meta charset="UTF-8">   <meta name="viewport" content="width=device-width, initial-scale=1.0">   <title>NULLBYTE // Software Market</title>   <!-- Fuentes e Iconos -->   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">   <!-- React & ReactDOM -->   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>   <!-- Babel para compilar JSX en el navegador -->   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>    <style>     :root { font-family: "Space Grotesk", sans-serif; color: #151516; background: #e8e7e2; font-synthesis: none; --ink: #151516; --paper: #e8e7e2; --paper-light: #f4f3ee; --red: #e7352c; --line: rgba(21,21,22,.18); --mono: "DM Mono", monospace; }     * { box-sizing: border-box; }     html { scroll-behavior: smooth; }     body { margin: 0; min-width: 320px; background: var(--paper); }     button, input, textarea, select { font: inherit; }     button, a { -webkit-tap-highlight-color: transparent; }     button { cursor: pointer; }     a { color: inherit; text-decoration: none; }     .app-shell { min-height: 100vh; overflow: hidden; position: relative; }     .app-shell.admin-open .noise { display: none; } .noise { position: fixed; inset: 0; z-index: 20; opacity: .025; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E"); }     .site-header { height: 82px; padding: 0 5vw; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 10; }     .brand { display: grid; grid-template-columns: 35px auto; grid-template-rows: 22px 12px; column-gap: 10px; align-items: center; font-weight: 700; letter-spacing: -.02em; }     .brand-mark { grid-row: 1 / 3; width: 35px; height: 35px; display: grid; place-items: center; color: var(--paper-light); background: var(--ink); font-family: var(--mono); font-size: 18px; transform: skew(-7deg); }     .brand small { font: 8px var(--mono); letter-spacing: .18em; opacity: .55; }     .nav-links { display: flex; align-items: center; gap: 38px; font: 500 11px var(--mono); letter-spacing: .08em; }     .nav-links a { transition: color .2s; }     .nav-links a:hover { color: var(--red); }     .nav-admin { border: 1px solid var(--ink); background: transparent; padding: 12px 17px; font: inherit; }     .nav-admin:hover { color: var(--paper-light); background: var(--ink); }     .menu-button { display: none; border: 0; background: none; padding: 8px; }     .hero { min-height: 650px; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; padding: 70px 8vw 85px; position: relative; border-bottom: 1px solid var(--line); }     .hero-grid { position: absolute; inset: 0; opacity: .32; pointer-events: none; background-image: linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size: 72px 72px; mask-image: linear-gradient(to right,#000,transparent 72%); }     .hero-copy { position: relative; z-index: 1; max-width: 730px; }     .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; font: 500 11px var(--mono); letter-spacing: .12em; }     .eyebrow span { width: 28px; height: 2px; background: var(--red); }     .hero h1 { margin: 0; font-size: clamp(64px,7.6vw,120px); line-height: .82; letter-spacing: -.085em; font-weight: 700; }     .hero h1 em { color: var(--red); font-style: normal; }     .hero-copy > p { max-width: 580px; margin: 32px 0; font-size: 18px; line-height: 1.65; color: #4b4a48; }     .hero-actions { display: flex; align-items: center; gap: 28px; }     .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 28px; padding: 17px 20px; color: white; background: var(--red); border: 1px solid var(--red); font: 500 11px var(--mono); letter-spacing: .07em; transition: transform .2s,background .2s; }     .primary-button:hover { transform: translateY(-2px); background: #c9251e; }     .text-button { padding: 10px 0; border: 0; border-bottom: 1px solid var(--ink); background: transparent; font: 500 11px var(--mono); letter-spacing: .07em; }     .hero-trust { display: flex; gap: 30px; margin-top: 40px; font: 10px var(--mono); letter-spacing: .05em; }     .hero-trust span { display: flex; align-items: center; gap: 8px; }     .terminal-card { justify-self: end; width: min(100%,480px); background: #111113; color: #aaa9a5; box-shadow: 24px 24px 0 rgba(231,53,44,.12); transform: rotate(1.5deg); position: relative; z-index: 1; }     .terminal-top { height: 42px; padding: 0 16px; display: flex; gap: 7px; align-items: center; border-bottom: 1px solid #29292b; }     .terminal-top span { width: 7px; height: 7px; background: #4c4c4e; border-radius: 50%; }     .terminal-top span:first-child { background: var(--red); }     .terminal-top b { margin-left: auto; font: 9px var(--mono); letter-spacing: .09em; }     .terminal-body { padding: 29px; font: 11px/1.8 var(--mono); }     .terminal-body p { margin: 0 0 4px; }     .terminal-body i { color: var(--red); font-style: normal; }     .terminal-body strong { color: #74d183; font-weight: 400; }     .terminal-visual { height: 220px; margin: 25px 0; display: grid; place-items: center; position: relative; border: 1px solid #29292b; overflow: hidden; background: radial-gradient(circle,rgba(231,53,44,.12),transparent 50%); }     .terminal-visual:after,.terminal-visual:before { content: ""; position: absolute; background: #29292b; }     .terminal-visual:before { width: 100%; height: 1px; }     .terminal-visual:after { height: 100%; width: 1px; }     .core { width: 60px; height: 60px; display: grid; place-items: center; border: 1px solid var(--red); color: var(--red); font-size: 20px; z-index: 1; background: #111113; transform: rotate(45deg); }     .orbit { position: absolute; border: 1px solid #3a3a3c; border-radius: 50%; }     .orbit-one { width: 150px; height: 150px; }     .orbit-two { width: 245px; height: 100px; transform: rotate(-22deg); }     .terminal-body small { font-size: 8px; letter-spacing: .08em; }     .catalog-section { padding: 110px 8vw 130px; background: var(--paper-light); }     .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 60px; }     .section-heading > div { display: flex; gap: 19px; align-items: start; }     .section-number { color: var(--red); font: 10px var(--mono); margin-top: 8px; }     .section-heading h2 { margin: 0; font-size: clamp(36px,4vw,64px); line-height: .95; letter-spacing: -.055em; }     .section-heading > p { width: 380px; margin: 0; line-height: 1.65; color: #65635f; }     .catalog-tools { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }     .category-tabs { display: flex; gap: 28px; overflow-x: auto; }     .category-tabs button { white-space: nowrap; border: 0; padding: 8px 0; color: #77746f; background: none; font: 10px var(--mono); letter-spacing: .06em; }     .category-tabs button.active { color: var(--red); }     .search-box { display: flex; align-items: center; gap: 9px; min-width: 190px; padding: 8px 0; border-bottom: 1px solid #8f8c86; }     .search-box input { width: 100%; border: 0; outline: 0; background: transparent; font: 10px var(--mono); }     .product-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }     .product-card { min-width: 0; background: #fff; border: 1px solid rgba(21,21,22,.12); transition: transform .25s,box-shadow .25s; }     .product-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(20,20,20,.08); }     .product-art { height: 280px; overflow: hidden; position: relative; background-color: #171719; background-position: center; background-size: cover; }     .art-nexus { background-image: radial-gradient(circle at 65% 35%,rgba(231,53,44,.6),transparent 19%),linear-gradient(135deg,#292426,#0e0e10); }     .art-pulse { background-image: linear-gradient(120deg,transparent 52%,rgba(231,53,44,.5) 52% 54%,transparent 54%),radial-gradient(circle at 40% 65%,#353238,#111113 60%); }     .art-signal { background-image: repeating-radial-gradient(circle at 75% 40%,transparent 0 22px,rgba(231,53,44,.26) 23px 24px),linear-gradient(145deg,#282529,#101012); }     .art-custom { background-image: linear-gradient(135deg,#302b2c,#111113); }     .product-index,.product-category,.featured { position: absolute; z-index: 2; font: 8px var(--mono); letter-spacing: .08em; }     .product-index { top: 18px; left: 18px; color: white; }     .product-category { top: 18px; right: 18px; color: #9c9a97; }     .featured { bottom: 14px; left: 14px; color: white; background: var(--red); padding: 7px 9px; }     .software-window { width: 68%; height: 58%; position: absolute; top: 23%; left: 16%; border: 1px solid #4d494c; background: rgba(10,10,12,.82); transform: perspective(700px) rotateY(-7deg) rotateX(3deg); box-shadow: 18px 20px 40px rgba(0,0,0,.35); }     .software-bar { height: 22px; border-bottom: 1px solid #383639; display: flex; gap: 5px; align-items: center; padding: 0 9px; }     .software-bar i { width: 4px; height: 4px; border-radius: 50%; background: #5b585a; }     .software-bar i:first-child { background: var(--red); }     .software-content { display: grid; grid-template-columns: 24% 1fr; grid-template-rows: repeat(3,1fr); gap: 8px; padding: 13px; height: calc(100% - 22px); }     .software-content span { grid-column: 2; background: #272629; border-left: 2px solid var(--red); }     .software-content b { grid-row: 1 / 4; background: #1c1b1e; }     .product-info { padding: 25px; }     .product-info h3 { margin: 0 0 13px; font-size: 22px; letter-spacing: -.035em; }     .product-info > p { height: 66px; margin: 0 0 24px; overflow: hidden; color: #66635f; font-size: 13px; line-height: 1.65; }     .product-bottom { display: flex; align-items: end; justify-content: space-between; padding-top: 19px; border-top: 1px solid #dddcd7; }     .product-bottom div { display: flex; flex-direction: column; gap: 4px; }     .product-bottom small { color: #8a8882; font: 8px var(--mono); }     .product-bottom strong { font-size: 20px; }     .product-bottom button { width: 40px; height: 40px; display: grid; place-items: center; color: white; border: 0; background: var(--ink); }     .product-bottom button:hover { background: var(--red); }     .empty-state { padding: 60px; text-align: center; font: 11px var(--mono); color: #787570; }     .process-section { padding: 110px 8vw; color: var(--paper-light); background: #151516; }     .dark-heading { margin-bottom: 70px; }     .process-grid { display: grid; grid-template-columns: repeat(3,1fr); border-top: 1px solid #38383a; border-bottom: 1px solid #38383a; }     .process-step { padding: 42px 40px 48px 0; border-right: 1px solid #38383a; }     .process-step + .process-step { padding-left: 40px; }     .process-step:last-child { border-right: 0; }     .process-step > span { color: var(--red); font: 10px var(--mono); }     .process-step h3 { margin: 52px 0 16px; font-size: 25px; }     .process-step p { max-width: 270px; margin: 0; color: #8b8987; line-height: 1.6; font-size: 14px; }     .security-banner { margin-top: 65px; padding: 30px; display: flex; align-items: center; justify-content: space-between; color: var(--ink); background: var(--red); }     .security-banner > div,.security-banner span { display: flex; align-items: center; gap: 18px; }     .security-banner span { align-items: start; flex-direction: column; gap: 4px; }     .security-banner strong { font-size: 15px; }     .security-banner small { font-size: 12px; }     .security-banner button { display: flex; align-items: center; gap: 30px; padding: 15px 18px; border: 1px solid var(--ink); background: transparent; font: 10px var(--mono); }     footer { min-height: 150px; padding: 45px 8vw; display: flex; align-items: center; gap: 50px; color: #84817d; background: #0e0e0f; border-top: 1px solid #29292b; font: 9px var(--mono); letter-spacing: .06em; }     .footer-brand { color: var(--paper-light); }     footer > small { margin-left: auto; }     .modal-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(7,7,8,.78); overscroll-behavior: contain; }     .product-modal,.admin-modal { width: min(100%,590px); max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; padding: 48px; position: relative; background: var(--paper-light); box-shadow: 15px 15px 0 var(--red); }     .close-button { width: 38px; height: 38px; position: absolute; top: 16px; right: 16px; display: grid; place-items: center; border: 0; color: #77736f; background: transparent; }     .modal-label { color: var(--red); font: 10px var(--mono); letter-spacing: .1em; }     .product-modal h2,.admin-modal h2 { margin: 18px 0; font-size: clamp(35px,6vw,56px); line-height: .95; letter-spacing: -.06em; }     .product-modal > p { color: #5f5c58; line-height: 1.7; }     .product-modal ul { margin: 27px 0; padding: 24px 0; list-style: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }     .product-modal li { display: flex; align-items: center; gap: 10px; margin: 11px 0; font: 11px var(--mono); }     .product-modal li svg { color: var(--red); }     .modal-purchase { display: flex; justify-content: space-between; align-items: center; }     .modal-purchase span { display: flex; flex-direction: column; }     .modal-purchase small { color: #77746f; font: 8px var(--mono); }     .modal-purchase strong { font-size: 28px; }     .modal-purchase button,.admin-submit { display: flex; justify-content: center; align-items: center; gap: 30px; border: 0; padding: 17px 20px; color: white; background: var(--red); font: 10px var(--mono); letter-spacing: .05em; }     .admin-note { padding: 14px; color: #67645f; background: #deddd7; border-left: 3px solid var(--red); font-size: 12px; line-height: 1.55; }     .admin-modal label { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; color: #6c6964; font: 9px var(--mono); letter-spacing: .06em; }     .admin-modal input,.admin-modal textarea,.admin-modal select { width: 100%; padding: 13px 14px; outline: none; border: 1px solid #cbc9c2; background: white; color: var(--ink); font: 13px "Space Grotesk",sans-serif; resize: vertical; }     .admin-modal input:focus,.admin-modal textarea:focus,.admin-modal select:focus { border-color: var(--red); }     .admin-submit { width: 100%; margin-top: 24px; }     .form-row,.upload-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }     .upload-row { margin-top: 18px; }     .upload-box { min-height: 85px; margin: 0 !important; padding: 14px; align-items: center; flex-direction: row !important; border: 1px dashed #aaa7a0; cursor: pointer; }     .upload-box span { display: flex; flex-direction: column; gap: 5px; color: var(--ink); }     .upload-box small { color: #8a8781; font-size: 8px; }     .upload-box input { display: none; }     .admin-product-manager { margin-top: 38px; padding-top: 28px; border-top: 1px solid var(--line); }
+<!DOCTYPE html> <html lang="es"> <head>   <meta charset="UTF-8">   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e8e7e2">
+  <script>
+    (function () {
+      try {
+        var choice = localStorage.getItem("nullbyte-theme");
+        var useDark = choice === "dark" ||
+          (choice !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = useDark ? "dark" : "light";
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>   <title>NULLBYTE // Software Market</title>   <!-- Fuentes e Iconos -->   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">   <!-- React & ReactDOM -->   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>   <!-- Babel para compilar JSX en el navegador -->   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>    <style>     :root { color-scheme: light; font-family: "Space Grotesk", sans-serif; color: #151516; background: #e8e7e2; font-synthesis: none; --ink: #151516; --paper: #e8e7e2; --paper-light: #f4f3ee; --red: #e7352c; --line: rgba(21,21,22,.18); --mono: "DM Mono", monospace; }     * { box-sizing: border-box; }     html { scroll-behavior: smooth; }     body { margin: 0; min-width: 320px; background: var(--paper); }     button, input, textarea, select { font: inherit; }     button, a { -webkit-tap-highlight-color: transparent; }     button { cursor: pointer; }     a { color: inherit; text-decoration: none; }     .app-shell { min-height: 100vh; overflow: hidden; position: relative; }     .app-shell.admin-open .noise { display: none; } .noise { position: fixed; inset: 0; z-index: 20; opacity: .025; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E"); }     .site-header { height: 82px; padding: 0 5vw; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 10; }     .brand { display: grid; grid-template-columns: 35px auto; grid-template-rows: 22px 12px; column-gap: 10px; align-items: center; font-weight: 700; letter-spacing: -.02em; }     .brand-mark { grid-row: 1 / 3; width: 35px; height: 35px; display: grid; place-items: center; color: var(--paper-light); background: var(--ink); font-family: var(--mono); font-size: 18px; transform: skew(-7deg); }     .brand small { font: 8px var(--mono); letter-spacing: .18em; opacity: .55; }     .nav-links { display: flex; align-items: center; gap: 38px; font: 500 11px var(--mono); letter-spacing: .08em; }     .nav-links a { transition: color .2s; }     .nav-links a:hover { color: var(--red); }     .nav-admin { border: 1px solid var(--ink); background: transparent; padding: 12px 17px; font: inherit; }     .nav-admin:hover { color: var(--paper-light); background: var(--ink); }     .menu-button { display: none; border: 0; background: none; padding: 8px; }     .hero { min-height: 650px; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; padding: 70px 8vw 85px; position: relative; border-bottom: 1px solid var(--line); }     .hero-grid { position: absolute; inset: 0; opacity: .32; pointer-events: none; background-image: linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size: 72px 72px; mask-image: linear-gradient(to right,#000,transparent 72%); }     .hero-copy { position: relative; z-index: 1; max-width: 730px; }     .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; font: 500 11px var(--mono); letter-spacing: .12em; }     .eyebrow span { width: 28px; height: 2px; background: var(--red); }     .hero h1 { margin: 0; font-size: clamp(64px,7.6vw,120px); line-height: .82; letter-spacing: -.085em; font-weight: 700; }     .hero h1 em { color: var(--red); font-style: normal; }     .hero-copy > p { max-width: 580px; margin: 32px 0; font-size: 18px; line-height: 1.65; color: #4b4a48; }     .hero-actions { display: flex; align-items: center; gap: 28px; }     .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 28px; padding: 17px 20px; color: white; background: var(--red); border: 1px solid var(--red); font: 500 11px var(--mono); letter-spacing: .07em; transition: transform .2s,background .2s; }     .primary-button:hover { transform: translateY(-2px); background: #c9251e; }     .text-button { padding: 10px 0; border: 0; border-bottom: 1px solid var(--ink); background: transparent; font: 500 11px var(--mono); letter-spacing: .07em; }     .hero-trust { display: flex; gap: 30px; margin-top: 40px; font: 10px var(--mono); letter-spacing: .05em; }     .hero-trust span { display: flex; align-items: center; gap: 8px; }     .terminal-card { justify-self: end; width: min(100%,480px); background: #111113; color: #aaa9a5; box-shadow: 24px 24px 0 rgba(231,53,44,.12); transform: rotate(1.5deg); position: relative; z-index: 1; }     .terminal-top { height: 42px; padding: 0 16px; display: flex; gap: 7px; align-items: center; border-bottom: 1px solid #29292b; }     .terminal-top span { width: 7px; height: 7px; background: #4c4c4e; border-radius: 50%; }     .terminal-top span:first-child { background: var(--red); }     .terminal-top b { margin-left: auto; font: 9px var(--mono); letter-spacing: .09em; }     .terminal-body { padding: 29px; font: 11px/1.8 var(--mono); }     .terminal-body p { margin: 0 0 4px; }     .terminal-body i { color: var(--red); font-style: normal; }     .terminal-body strong { color: #74d183; font-weight: 400; }     .terminal-visual { height: 220px; margin: 25px 0; display: grid; place-items: center; position: relative; border: 1px solid #29292b; overflow: hidden; background: radial-gradient(circle,rgba(231,53,44,.12),transparent 50%); }     .terminal-visual:after,.terminal-visual:before { content: ""; position: absolute; background: #29292b; }     .terminal-visual:before { width: 100%; height: 1px; }     .terminal-visual:after { height: 100%; width: 1px; }     .core { width: 60px; height: 60px; display: grid; place-items: center; border: 1px solid var(--red); color: var(--red); font-size: 20px; z-index: 1; background: #111113; transform: rotate(45deg); }     .orbit { position: absolute; border: 1px solid #3a3a3c; border-radius: 50%; }     .orbit-one { width: 150px; height: 150px; }     .orbit-two { width: 245px; height: 100px; transform: rotate(-22deg); }     .terminal-body small { font-size: 8px; letter-spacing: .08em; }     .catalog-section { padding: 110px 8vw 130px; background: var(--paper-light); }     .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 60px; }     .section-heading > div { display: flex; gap: 19px; align-items: start; }     .section-number { color: var(--red); font: 10px var(--mono); margin-top: 8px; }     .section-heading h2 { margin: 0; font-size: clamp(36px,4vw,64px); line-height: .95; letter-spacing: -.055em; }     .section-heading > p { width: 380px; margin: 0; line-height: 1.65; color: #65635f; }     .catalog-tools { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }     .category-tabs { display: flex; gap: 28px; overflow-x: auto; }     .category-tabs button { white-space: nowrap; border: 0; padding: 8px 0; color: #77746f; background: none; font: 10px var(--mono); letter-spacing: .06em; }     .category-tabs button.active { color: var(--red); }     .search-box { display: flex; align-items: center; gap: 9px; min-width: 190px; padding: 8px 0; border-bottom: 1px solid #8f8c86; }     .search-box input { width: 100%; border: 0; outline: 0; background: transparent; font: 10px var(--mono); }     .product-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }     .product-card { min-width: 0; background: #fff; border: 1px solid rgba(21,21,22,.12); transition: transform .25s,box-shadow .25s; }     .product-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(20,20,20,.08); }     .product-art { height: 280px; overflow: hidden; position: relative; background-color: #171719; background-position: center; background-size: cover; }     .art-nexus { background-image: radial-gradient(circle at 65% 35%,rgba(231,53,44,.6),transparent 19%),linear-gradient(135deg,#292426,#0e0e10); }     .art-pulse { background-image: linear-gradient(120deg,transparent 52%,rgba(231,53,44,.5) 52% 54%,transparent 54%),radial-gradient(circle at 40% 65%,#353238,#111113 60%); }     .art-signal { background-image: repeating-radial-gradient(circle at 75% 40%,transparent 0 22px,rgba(231,53,44,.26) 23px 24px),linear-gradient(145deg,#282529,#101012); }     .art-custom { background-image: linear-gradient(135deg,#302b2c,#111113); }     .product-index,.product-category,.featured { position: absolute; z-index: 2; font: 8px var(--mono); letter-spacing: .08em; }     .product-index { top: 18px; left: 18px; color: white; }     .product-category { top: 18px; right: 18px; color: #9c9a97; }     .featured { bottom: 14px; left: 14px; color: white; background: var(--red); padding: 7px 9px; }     .software-window { width: 68%; height: 58%; position: absolute; top: 23%; left: 16%; border: 1px solid #4d494c; background: rgba(10,10,12,.82); transform: perspective(700px) rotateY(-7deg) rotateX(3deg); box-shadow: 18px 20px 40px rgba(0,0,0,.35); }     .software-bar { height: 22px; border-bottom: 1px solid #383639; display: flex; gap: 5px; align-items: center; padding: 0 9px; }     .software-bar i { width: 4px; height: 4px; border-radius: 50%; background: #5b585a; }     .software-bar i:first-child { background: var(--red); }     .software-content { display: grid; grid-template-columns: 24% 1fr; grid-template-rows: repeat(3,1fr); gap: 8px; padding: 13px; height: calc(100% - 22px); }     .software-content span { grid-column: 2; background: #272629; border-left: 2px solid var(--red); }     .software-content b { grid-row: 1 / 4; background: #1c1b1e; }     .product-info { padding: 25px; }     .product-info h3 { margin: 0 0 13px; font-size: 22px; letter-spacing: -.035em; }     .product-info > p { height: 66px; margin: 0 0 24px; overflow: hidden; color: #66635f; font-size: 13px; line-height: 1.65; }     .product-bottom { display: flex; align-items: end; justify-content: space-between; padding-top: 19px; border-top: 1px solid #dddcd7; }     .product-bottom div { display: flex; flex-direction: column; gap: 4px; }     .product-bottom small { color: #8a8882; font: 8px var(--mono); }     .product-bottom strong { font-size: 20px; }     .product-bottom button { width: 40px; height: 40px; display: grid; place-items: center; color: white; border: 0; background: var(--ink); }     .product-bottom button:hover { background: var(--red); }     .empty-state { padding: 60px; text-align: center; font: 11px var(--mono); color: #787570; }     .process-section { padding: 110px 8vw; color: var(--paper-light); background: #151516; }     .dark-heading { margin-bottom: 70px; }     .process-grid { display: grid; grid-template-columns: repeat(3,1fr); border-top: 1px solid #38383a; border-bottom: 1px solid #38383a; }     .process-step { padding: 42px 40px 48px 0; border-right: 1px solid #38383a; }     .process-step + .process-step { padding-left: 40px; }     .process-step:last-child { border-right: 0; }     .process-step > span { color: var(--red); font: 10px var(--mono); }     .process-step h3 { margin: 52px 0 16px; font-size: 25px; }     .process-step p { max-width: 270px; margin: 0; color: #8b8987; line-height: 1.6; font-size: 14px; }     .security-banner { margin-top: 65px; padding: 30px; display: flex; align-items: center; justify-content: space-between; color: var(--ink); background: var(--red); }     .security-banner > div,.security-banner span { display: flex; align-items: center; gap: 18px; }     .security-banner span { align-items: start; flex-direction: column; gap: 4px; }     .security-banner strong { font-size: 15px; }     .security-banner small { font-size: 12px; }     .security-banner button { display: flex; align-items: center; gap: 30px; padding: 15px 18px; border: 1px solid var(--ink); background: transparent; font: 10px var(--mono); }     footer { min-height: 150px; padding: 45px 8vw; display: flex; align-items: center; gap: 50px; color: #84817d; background: #0e0e0f; border-top: 1px solid #29292b; font: 9px var(--mono); letter-spacing: .06em; }     .footer-brand { color: var(--paper-light); }     footer > small { margin-left: auto; }     .modal-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(7,7,8,.78); overscroll-behavior: contain; }     .product-modal,.admin-modal { width: min(100%,590px); max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; padding: 48px; position: relative; background: var(--paper-light); box-shadow: 15px 15px 0 var(--red); }     .close-button { width: 38px; height: 38px; position: absolute; top: 16px; right: 16px; display: grid; place-items: center; border: 0; color: #77736f; background: transparent; }     .modal-label { color: var(--red); font: 10px var(--mono); letter-spacing: .1em; }     .product-modal h2,.admin-modal h2 { margin: 18px 0; font-size: clamp(35px,6vw,56px); line-height: .95; letter-spacing: -.06em; }     .product-modal > p { color: #5f5c58; line-height: 1.7; }     .product-modal ul { margin: 27px 0; padding: 24px 0; list-style: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }     .product-modal li { display: flex; align-items: center; gap: 10px; margin: 11px 0; font: 11px var(--mono); }     .product-modal li svg { color: var(--red); }     .modal-purchase { display: flex; justify-content: space-between; align-items: center; }     .modal-purchase span { display: flex; flex-direction: column; }     .modal-purchase small { color: #77746f; font: 8px var(--mono); }     .modal-purchase strong { font-size: 28px; }     .modal-purchase button,.admin-submit { display: flex; justify-content: center; align-items: center; gap: 30px; border: 0; padding: 17px 20px; color: white; background: var(--red); font: 10px var(--mono); letter-spacing: .05em; }     .admin-note { padding: 14px; color: #67645f; background: #deddd7; border-left: 3px solid var(--red); font-size: 12px; line-height: 1.55; }     .admin-modal label { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; color: #6c6964; font: 9px var(--mono); letter-spacing: .06em; }     .admin-modal input,.admin-modal textarea,.admin-modal select { width: 100%; padding: 13px 14px; outline: none; border: 1px solid #cbc9c2; background: white; color: var(--ink); font: 13px "Space Grotesk",sans-serif; resize: vertical; }     .admin-modal input:focus,.admin-modal textarea:focus,.admin-modal select:focus { border-color: var(--red); }     .admin-submit { width: 100%; margin-top: 24px; }     .form-row,.upload-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }     .upload-row { margin-top: 18px; }     .upload-box { min-height: 85px; margin: 0 !important; padding: 14px; align-items: center; flex-direction: row !important; border: 1px dashed #aaa7a0; cursor: pointer; }     .upload-box span { display: flex; flex-direction: column; gap: 5px; color: var(--ink); }     .upload-box small { color: #8a8781; font-size: 8px; }     .upload-box input { display: none; }     .admin-product-manager { margin-top: 38px; padding-top: 28px; border-top: 1px solid var(--line); }
     .admin-product-manager h3 { margin: 0 0 16px; font-size: 20px; letter-spacing: -.03em; }
     .admin-product-list { display: grid; gap: 10px; max-height: 280px; overflow-y: auto; padding-right: 4px; overscroll-behavior: contain; }
     .admin-product-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px; border: 1px solid var(--line); background: #fff; }
@@ -234,6 +247,132 @@
       .core,.orbit-one { animation: none !important; }
       .nb-reveal,.nb-reveal.nb-visible { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
+
+    /* Tema oscuro: acompaña al sistema y mantiene contraste en todas las superficies. */
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      color: #eceae5;
+      background: #101114;
+      --ink: #eceae5;
+      --paper: #101114;
+      --paper-light: #1a1c20;
+      --line: rgba(236,234,229,.16);
+    }
+    :root[data-theme="dark"] body,
+    :root[data-theme="dark"] .app-shell,
+    :root[data-theme="dark"] .site-header,
+    :root[data-theme="dark"] .hero {
+      color: var(--ink);
+      background-color: var(--paper);
+    }
+    :root[data-theme="dark"] .hero-copy > p,
+    :root[data-theme="dark"] .section-heading > p { color: #b8b6b0; }
+    :root[data-theme="dark"] .catalog-section { color: var(--ink); background: var(--paper-light); }
+    :root[data-theme="dark"] .category-tabs button { color: #aaa8a2; }
+    :root[data-theme="dark"] .category-tabs button.active { color: var(--red); }
+    :root[data-theme="dark"] .search-box { border-color: #696b70; }
+    :root[data-theme="dark"] .search-box input { color: var(--ink); }
+    :root[data-theme="dark"] .search-box input::placeholder { color: #929097; }
+    :root[data-theme="dark"] .product-card,
+    :root[data-theme="dark"] .admin-product-item {
+      color: var(--ink);
+      background: #202227;
+      border-color: rgba(236,234,229,.13);
+    }
+    :root[data-theme="dark"] .product-info > p,
+    :root[data-theme="dark"] .admin-product-meta small { color: #b2b0aa; }
+    :root[data-theme="dark"] .product-bottom { border-color: rgba(236,234,229,.15); }
+    :root[data-theme="dark"] .product-bottom small,
+    :root[data-theme="dark"] .empty-state,
+    :root[data-theme="dark"] .close-button,
+    :root[data-theme="dark"] .modal-purchase small { color: #a6a4a0; }
+    :root[data-theme="dark"] .product-modal,
+    :root[data-theme="dark"] .admin-modal { color: var(--ink); background: #1a1c20; }
+    :root[data-theme="dark"] .product-modal > p { color: #c1bfb9; }
+    :root[data-theme="dark"] .admin-note,
+    :root[data-theme="dark"] .admin-empty {
+      color: #c5c3bd;
+      background: #292c32;
+    }
+    :root[data-theme="dark"] .admin-modal label { color: #c0beb8; }
+    :root[data-theme="dark"] .admin-modal input,
+    :root[data-theme="dark"] .admin-modal textarea,
+    :root[data-theme="dark"] .admin-modal select {
+      color: #f0eee9;
+      background: #111317;
+      border-color: #454851;
+    }
+    :root[data-theme="dark"] .admin-modal input::placeholder,
+    :root[data-theme="dark"] .admin-modal textarea::placeholder { color: #868992; }
+    :root[data-theme="dark"] .upload-box { border-color: #555963; }
+    :root[data-theme="dark"] .upload-box span { color: #e5e3de; }
+    :root[data-theme="dark"] .upload-box small { color: #aaa8a2; }
+    :root[data-theme="dark"] .admin-secondary,
+    :root[data-theme="dark"] .admin-product-actions button {
+      color: var(--ink);
+      border-color: rgba(236,234,229,.45);
+    }
+    :root[data-theme="dark"] .nav-links { color: var(--ink); }
+    :root[data-theme="dark"] .nav-links.is-open { background: var(--paper-light); }
+    :root[data-theme="dark"] footer { color: #aaa8a2; background: #090a0c; border-color: #292c32; }
+    :root[data-theme="dark"] .catalog-skeleton { background: #202227; border-color: rgba(236,234,229,.12); }
+    :root[data-theme="dark"] .skeleton-art,
+    :root[data-theme="dark"] .skeleton-line {
+      background: linear-gradient(100deg, #25282e 20%, #353942 38%, #25282e 56%);
+      background-size: 220% 100%;
+    }
+    :root[data-theme="dark"] .theme-toggle {
+      color: var(--ink);
+      border-color: rgba(236,234,229,.25);
+      background: rgba(255,255,255,.04);
+    }
+    :root[data-theme="dark"] .theme-toggle:hover { background: rgba(255,255,255,.09); }
+
+    .theme-toggle {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      transition: transform .2s ease, background-color .2s ease, border-color .2s ease;
+    }
+    .theme-toggle:hover { transform: rotate(-8deg); background: rgba(21,21,22,.06); }
+    .theme-toggle:active { transform: scale(.94); }
+    :root[data-theme="dark"] .hero-trust { color: #c9c7c1; }
+
+    /* Evita recalcular y pintar todo el contenido lejano mientras se desplaza la página. */
+    .product-card,.process-step,.section-heading,.security-banner {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 480px;
+    }
+    .product-art-image-slot {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      background: transparent;
+    }
+    .product-art-image-fallback {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+    }
+    .product-art-image { display: block; }
+    .site-header,.hero,.catalog-section,.product-card,.product-modal,.admin-modal,footer {
+      transition: color .22s ease, background-color .22s ease, border-color .22s ease;
+    }
+    @media (max-width: 700px) {
+      .site-header { gap: 10px; }
+      .theme-toggle { margin-left: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .theme-toggle { transition: none !important; }
+    }
+
 </style> </head> <body>   <div id="root"></div>    <script type="text/babel">     const { useState, useMemo, useEffect } = React;      const CLOUDFLARE_WORKER_URL = "https://nullbyte-api.listagerardo2.workers.dev/";     const categories = ["TODOS", "NEGOCIOS", "PRODUCTIVIDAD", "SOPORTE"];     const whatsappNumber = "51925542862";
      // Limpiar el token persistente que usaba la versión anterior.
      try { sessionStorage.removeItem("nullbyte_session"); } catch (error) {}
@@ -253,13 +392,106 @@
      resetStoreScroll();
      window.addEventListener("load", resetStoreScroll);
      window.addEventListener("pageshow", resetStoreScroll);
-     requestAnimationFrame(() => requestAnimationFrame(resetStoreScroll));      function Icon({ name, size = 20 }) {       const paths = {         arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,         check: <path d="m5 12 4 4L19 6" />,         close: <path d="m6 6 12 12M18 6 6 18" />,         download: <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" />,         menu: <path d="M4 7h16M4 12h16M4 17h16" />,         search: (           <React.Fragment>             <circle cx="11" cy="11" r="7" />             <path d="m20 20-4-4" />           </React.Fragment>         ),         shield: <path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3Zm-3 9 2 2 4-4" />,         upload: <path d="M12 16V4m-5 5 5-5 5 5M5 20h14" />,       };       return (         <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size}>           <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">             {paths[name]}           </g>         </svg>       );     }      function App() {       const [products, setProducts] = useState([]);       const [loading, setLoading] = useState(false);
+     requestAnimationFrame(() => requestAnimationFrame(resetStoreScroll));      function Icon({ name, size = 20 }) {       const paths = {         arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,         check: <path d="m5 12 4 4L19 6" />,         close: <path d="m6 6 12 12M18 6 6 18" />,         download: <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" />,         menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+        sun: <React.Fragment><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></React.Fragment>,
+        moon: <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z" />,
+        monitor: <React.Fragment><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8m-4-4v4" /></React.Fragment>,         search: (           <React.Fragment>             <circle cx="11" cy="11" r="7" />             <path d="m20 20-4-4" />           </React.Fragment>         ),         shield: <path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3Zm-3 9 2 2 4-4" />,         upload: <path d="M12 16V4m-5 5 5-5 5 5M5 20h14" />,       };       return (         <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size}>           <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">             {paths[name]}           </g>         </svg>       );     }      function DeferredProductImage({ src, alt = "" }) {
+       const slotRef = React.useRef(null);
+       const [isNearViewport, setIsNearViewport] = useState(false);
+       const [imageFailed, setImageFailed] = useState(false);
+
+       useEffect(() => {
+         setIsNearViewport(false);
+         setImageFailed(false);
+         const slot = slotRef.current;
+         if (!slot) return;
+
+         if (!("IntersectionObserver" in window)) {
+           setIsNearViewport(true);
+           return;
+         }
+
+         const observer = new IntersectionObserver((entries) => {
+           entries.forEach((entry) => {
+             // Keep the image only while its card is near the visible area.
+             setIsNearViewport(entry.isIntersecting);
+           });
+         }, { rootMargin: "180px 0px", threshold: 0.01 });
+
+         observer.observe(slot);
+         return () => observer.disconnect();
+       }, [src]);
+
+       return (
+         <div className="product-art-image-slot" ref={slotRef} aria-hidden="true">
+           {!isNearViewport || imageFailed ? (
+             <span className="product-art-image-fallback" />
+           ) : (
+             <img
+               className="product-art-image"
+               src={src}
+               alt={alt}
+               loading="eager"
+               decoding="async"
+               onError={() => setImageFailed(true)}
+             />
+           )}
+         </div>
+       );
+     }
+
+     function App() {       const [products, setProducts] = useState([]);       const [loading, setLoading] = useState(false);
       const [catalogLoaded, setCatalogLoaded] = useState(false);
       const [catalogError, setCatalogError] = useState("");
       const catalogRequestedRef = React.useRef(false);       const [category, setCategory] = useState("TODOS");       const [search, setSearch] = useState("");       const [selected, setSelected] = useState(null);       const [adminOpen, setAdminOpen] = useState(false);              const [sessionToken, setSessionToken] = useState("");
       const [isAuthenticated, setIsAuthenticated] = useState(false);        const [loginUser, setLoginUser] = useState("");       const [loginPass, setLoginPass] = useState("");       const [loginError, setLoginError] = useState("");        const [mobileOpen, setMobileOpen] = useState(false);       const [imagePreview, setImagePreview] = useState("");       const [fileName, setFileName] = useState("");
        const [editingProduct, setEditingProduct] = useState(null);
        const [adminMessage, setAdminMessage] = useState("");
+       const [themeChoice, setThemeChoice] = useState(() => {
+         try {
+           const saved = localStorage.getItem("nullbyte-theme");
+           return saved === "light" || saved === "dark" ? saved : "system";
+         } catch (error) {
+           return "system";
+         }
+       });
+       const [systemPrefersDark, setSystemPrefersDark] = useState(() =>
+         window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)").matches : false
+       );
+       const effectiveTheme = themeChoice === "system"
+         ? (systemPrefersDark ? "dark" : "light")
+         : themeChoice;
+
+       useEffect(() => {
+         if (!window.matchMedia) return;
+         const media = window.matchMedia("(prefers-color-scheme: dark)");
+         const updatePreference = (event) => setSystemPrefersDark(event.matches);
+         setSystemPrefersDark(media.matches);
+         if (media.addEventListener) media.addEventListener("change", updatePreference);
+         else media.addListener(updatePreference);
+         return () => {
+           if (media.removeEventListener) media.removeEventListener("change", updatePreference);
+           else media.removeListener(updatePreference);
+         };
+       }, []);
+
+       useEffect(() => {
+         const root = document.documentElement;
+         root.dataset.theme = effectiveTheme;
+         root.style.colorScheme = effectiveTheme;
+         try {
+           if (themeChoice === "system") localStorage.removeItem("nullbyte-theme");
+           else localStorage.setItem("nullbyte-theme", themeChoice);
+         } catch (error) {}
+         const themeMeta = document.querySelector('meta[name="theme-color"]');
+         if (themeMeta) themeMeta.setAttribute("content", effectiveTheme === "dark" ? "#101114" : "#e8e7e2");
+       }, [themeChoice, effectiveTheme]);
+
+       const cycleTheme = () => {
+         setThemeChoice((current) =>
+           current === "system" ? "dark" : current === "dark" ? "light" : "system"
+         );
+       };
        // Si el navegador restaura la página desde su caché de navegación,
        // pedir autenticación otra vez para que no reaparezca un panel autenticado.
        useEffect(() => {
@@ -468,7 +700,16 @@
 
       return (         <div
           className={adminOpen ? "app-shell admin-open" : "app-shell"}
-        >           <div className="noise" />           <header className="site-header">             <a className="brand" href="#inicio" aria-label="Nullbyte inicio">               <span className="brand-mark">N</span>               <span>NULLBYTE</span>               <small>SOFTWARE MARKET</small>             </a>             <nav className={mobileOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegación principal">               <a href="#productos" onClick={() => setMobileOpen(false)}>CATÁLOGO</a>               <a href="#proceso" onClick={() => setMobileOpen(false)}>CÓMO FUNCIONA</a>               <button className="nav-admin" onClick={() => { setAdminOpen(true); setMobileOpen(false); }}>                 ACCESO ADMIN               </button>             </nav>             <button className="menu-button" aria-label="Abrir menú" onClick={() => setMobileOpen(!mobileOpen)}>               <Icon name={mobileOpen ? "close" : "menu"} />             </button>           </header>            <main>             <section className="hero" id="inicio">               <div className="hero-grid" />               <div className="hero-copy">                 <div className="eyebrow">                   <span /> SOFTWARE PARA AVANZAR                 </div>                 <h1>TECNOLOGÍA<br />SIN <em>RUIDO.</em></h1>                 <p>Herramientas digitales listas para usar. Compra simple, entrega directa y soporte humano cuando lo necesites.</p>                 <div className="hero-actions">                   <a className="primary-button" href="#productos">                     EXPLORAR SOFTWARE <Icon name="arrow" />                   </a>                   <button className="text-button" onClick={() => openWhatsApp()}>                     HABLAR CON UN ASESOR                   </button>                 </div>                 <div className="hero-trust">                   <span><Icon name="shield" size={18} /> COMPRA ASISTIDA</span>                   <span><Icon name="download" size={18} /> ENTREGA DIGITAL</span>                 </div>               </div>               <div className="terminal-card" aria-label="Vista previa del sistema">                 <div className="terminal-top">                   <span /><span /><span />                   <b>NULLBYTE://STORE</b>                 </div>                 <div className="terminal-body">                   <p><i>$</i> iniciando protocolo de compra...</p>                   <p><i>›</i> producto verificado <strong>[OK]</strong></p>                   <p><i>›</i> soporte disponible <strong>[OK]</strong></p>                   <p><i>›</i> descarga digital <strong>[READY]</strong></p>                   <div className="terminal-visual">                     <span className="orbit orbit-one" />                     <span className="orbit orbit-two" />                     <span className="core">NB</span>                   </div>                   <small>CONEXIÓN SEGURA // LIMA, PE</small>                 </div>               </div>             </section>              <section className="catalog-section" id="productos">               <div className="section-heading">                 <div>                   <span className="section-number">01</span>                   <h2>ELIGE TU HERRAMIENTA</h2>                 </div>                 <p>Soluciones seleccionadas para resolver problemas reales, sin suscripciones confusas.</p>               </div>               <div className="catalog-tools">                 <div className="category-tabs">                   {categories.map((item) => (                     <button className={category === item ? "active" : ""} key={item} onClick={() => setCategory(item)}>                       {item}                     </button>                   ))}                 </div>                 <label className="search-box">                   <Icon name="search" size={17} />                   <input aria-label="Buscar productos" placeholder="BUSCAR..." value={search} onChange={(event) => setSearch(event.target.value)} />                 </label>               </div>                {loading && !catalogLoaded ? (
+        >           <div className="noise" />           <header className="site-header">             <a className="brand" href="#inicio" aria-label="Nullbyte inicio">               <span className="brand-mark">N</span>               <span>NULLBYTE</span>               <small>SOFTWARE MARKET</small>             </a>             <nav className={mobileOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegación principal">               <a href="#productos" onClick={() => setMobileOpen(false)}>CATÁLOGO</a>               <a href="#proceso" onClick={() => setMobileOpen(false)}>CÓMO FUNCIONA</a>               <button className="nav-admin" onClick={() => { setAdminOpen(true); setMobileOpen(false); }}>                 ACCESO ADMIN               </button>             </nav>             <button
+              className="theme-toggle"
+              type="button"
+              onClick={cycleTheme}
+              aria-label={themeChoice === "system" ? "Tema automático, cambiar a oscuro" : themeChoice === "dark" ? "Tema oscuro, cambiar a claro" : "Tema claro, volver a automático"}
+              title={themeChoice === "system" ? "Automático según el dispositivo" : themeChoice === "dark" ? "Modo oscuro" : "Modo claro"}
+            >
+              <Icon name={themeChoice === "system" ? "monitor" : themeChoice === "dark" ? "moon" : "sun"} size={18} />
+            </button>
+            <button className="menu-button" aria-label="Abrir menú" onClick={() => setMobileOpen(!mobileOpen)}>               <Icon name={mobileOpen ? "close" : "menu"} />             </button>           </header>            <main>             <section className="hero" id="inicio">               <div className="hero-grid" />               <div className="hero-copy">                 <div className="eyebrow">                   <span /> SOFTWARE PARA AVANZAR                 </div>                 <h1>TECNOLOGÍA<br />SIN <em>RUIDO.</em></h1>                 <p>Herramientas digitales listas para usar. Compra simple, entrega directa y soporte humano cuando lo necesites.</p>                 <div className="hero-actions">                   <a className="primary-button" href="#productos">                     EXPLORAR SOFTWARE <Icon name="arrow" />                   </a>                   <button className="text-button" onClick={() => openWhatsApp()}>                     HABLAR CON UN ASESOR                   </button>                 </div>                 <div className="hero-trust">                   <span><Icon name="shield" size={18} /> COMPRA ASISTIDA</span>                   <span><Icon name="download" size={18} /> ENTREGA DIGITAL</span>                 </div>               </div>               <div className="terminal-card" aria-label="Vista previa del sistema">                 <div className="terminal-top">                   <span /><span /><span />                   <b>NULLBYTE://STORE</b>                 </div>                 <div className="terminal-body">                   <p><i>$</i> iniciando protocolo de compra...</p>                   <p><i>›</i> producto verificado <strong>[OK]</strong></p>                   <p><i>›</i> soporte disponible <strong>[OK]</strong></p>                   <p><i>›</i> descarga digital <strong>[READY]</strong></p>                   <div className="terminal-visual">                     <span className="orbit orbit-one" />                     <span className="orbit orbit-two" />                     <span className="core">NB</span>                   </div>                   <small>CONEXIÓN SEGURA // LIMA, PE</small>                 </div>               </div>             </section>              <section className="catalog-section" id="productos">               <div className="section-heading">                 <div>                   <span className="section-number">01</span>                   <h2>ELIGE TU HERRAMIENTA</h2>                 </div>                 <p>Soluciones seleccionadas para resolver problemas reales, sin suscripciones confusas.</p>               </div>               <div className="catalog-tools">                 <div className="category-tabs">                   {categories.map((item) => (                     <button className={category === item ? "active" : ""} key={item} onClick={() => setCategory(item)}>                       {item}                     </button>                   ))}                 </div>                 <label className="search-box">                   <Icon name="search" size={17} />                   <input aria-label="Buscar productos" placeholder="BUSCAR..." value={search} onChange={(event) => setSearch(event.target.value)} />                 </label>               </div>                {loading && !catalogLoaded ? (
                  <div className="product-grid catalog-skeletons" role="status" aria-label="Cargando catálogo">
                    {Array.from({ length: 3 }, (_, index) => (
                      <div className="catalog-skeleton" key={index} aria-hidden="true">
@@ -496,17 +737,7 @@
                     return (
                       <article className="product-card" key={product.id}>
                         <div className={"product-art " + (hasUploadedImage ? "art-custom" : "art-" + (product.image || "custom"))}>
-                          {hasUploadedImage && (
-                            <img
-                              className="product-art-image"
-                              src={imageSource}
-                              alt=""
-                              aria-hidden="true"
-                              loading="lazy"
-                              decoding="async"
-                              onError={(event) => { event.currentTarget.style.display = "none"; }}
-                            />
-                          )}
+                          {hasUploadedImage && <DeferredProductImage src={imageSource} />}
                           <span className="product-index">0{index + 1}</span>
                           <span className="product-category">{product.category}</span>
                           {Boolean(product.featured) && <span className="featured">MÁS ELEGIDO</span>}
