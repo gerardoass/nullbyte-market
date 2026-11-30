@@ -112,6 +112,44 @@
     }
 
 
+    .product-art-image {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #171719;
+    }
+    .catalog-skeleton {
+      min-width: 0;
+      padding-bottom: 25px;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid rgba(21,21,22,.12);
+    }
+    .skeleton-art,.skeleton-line {
+      background: linear-gradient(100deg, #e8e7e2 20%, #f4f3ee 38%, #e8e7e2 56%);
+      background-size: 220% 100%;
+      animation: nb-skeleton-shimmer 1.35s ease-in-out infinite;
+    }
+    .skeleton-art { height: 280px; margin-bottom: 25px; }
+    .skeleton-line { height: 11px; margin: 0 25px 12px; }
+    .skeleton-title { width: 58%; height: 17px; }
+    .skeleton-short { width: 34%; }
+    @keyframes nb-skeleton-shimmer {
+      from { background-position: 100% 0; }
+      to { background-position: -120% 0; }
+    }
+    .catalog-error p { margin: 0 0 18px; }
+    .catalog-error button { margin: 0 auto; }
+    @media (max-width: 700px) {
+      .skeleton-art { height: 250px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .skeleton-art,.skeleton-line { animation: none !important; }
+    }
+
     /* NULLBYTE: detalles de movimiento suaves para dar respuesta visual sin distraer. */
     @keyframes nb-soft-fade {
       from { opacity: 0; transform: translate3d(0, 8px, 0); }
@@ -215,7 +253,10 @@
      resetStoreScroll();
      window.addEventListener("load", resetStoreScroll);
      window.addEventListener("pageshow", resetStoreScroll);
-     requestAnimationFrame(() => requestAnimationFrame(resetStoreScroll));      function Icon({ name, size = 20 }) {       const paths = {         arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,         check: <path d="m5 12 4 4L19 6" />,         close: <path d="m6 6 12 12M18 6 6 18" />,         download: <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" />,         menu: <path d="M4 7h16M4 12h16M4 17h16" />,         search: (           <React.Fragment>             <circle cx="11" cy="11" r="7" />             <path d="m20 20-4-4" />           </React.Fragment>         ),         shield: <path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3Zm-3 9 2 2 4-4" />,         upload: <path d="M12 16V4m-5 5 5-5 5 5M5 20h14" />,       };       return (         <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size}>           <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">             {paths[name]}           </g>         </svg>       );     }      function App() {       const [products, setProducts] = useState([]);       const [loading, setLoading] = useState(true);       const [category, setCategory] = useState("TODOS");       const [search, setSearch] = useState("");       const [selected, setSelected] = useState(null);       const [adminOpen, setAdminOpen] = useState(false);              const [sessionToken, setSessionToken] = useState("");
+     requestAnimationFrame(() => requestAnimationFrame(resetStoreScroll));      function Icon({ name, size = 20 }) {       const paths = {         arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,         check: <path d="m5 12 4 4L19 6" />,         close: <path d="m6 6 12 12M18 6 6 18" />,         download: <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" />,         menu: <path d="M4 7h16M4 12h16M4 17h16" />,         search: (           <React.Fragment>             <circle cx="11" cy="11" r="7" />             <path d="m20 20-4-4" />           </React.Fragment>         ),         shield: <path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3Zm-3 9 2 2 4-4" />,         upload: <path d="M12 16V4m-5 5 5-5 5 5M5 20h14" />,       };       return (         <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size}>           <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">             {paths[name]}           </g>         </svg>       );     }      function App() {       const [products, setProducts] = useState([]);       const [loading, setLoading] = useState(false);
+      const [catalogLoaded, setCatalogLoaded] = useState(false);
+      const [catalogError, setCatalogError] = useState("");
+      const catalogRequestedRef = React.useRef(false);       const [category, setCategory] = useState("TODOS");       const [search, setSearch] = useState("");       const [selected, setSelected] = useState(null);       const [adminOpen, setAdminOpen] = useState(false);              const [sessionToken, setSessionToken] = useState("");
       const [isAuthenticated, setIsAuthenticated] = useState(false);        const [loginUser, setLoginUser] = useState("");       const [loginPass, setLoginPass] = useState("");       const [loginError, setLoginError] = useState("");        const [mobileOpen, setMobileOpen] = useState(false);       const [imagePreview, setImagePreview] = useState("");       const [fileName, setFileName] = useState("");
        const [editingProduct, setEditingProduct] = useState(null);
        const [adminMessage, setAdminMessage] = useState("");
@@ -266,20 +307,54 @@
          return () => observer.disconnect();
        }, []);
 
-        // Cargar productos desde la API conectada a Turso
+        // El catálogo se solicita al acercarse a su sección, no durante la carga inicial del hero.
       const fetchProducts = async () => {
+        setLoading(true);
+        setCatalogError("");
         try {
-          const res = await fetch(`${CLOUDFLARE_WORKER_URL}api/products`);
+          const res = await fetch(CLOUDFLARE_WORKER_URL + "api/products", { cache: "no-store" });
           if (!res.ok) throw new Error("La API no pudo cargar el catálogo.");
           const data = await res.json();
-          setProducts(Array.isArray(data) ? data : []);
+          if (!Array.isArray(data)) throw new Error("La respuesta del catálogo no tiene un formato válido.");
+          setProducts(data);
+          setCatalogLoaded(true);
         } catch (err) {
           console.error("Error cargando productos:", err);
-          setProducts([]);
+          setCatalogError(err.message || "No se pudo cargar el catálogo.");
         } finally {
           setLoading(false);
         }
-      };        useEffect(() => {         fetchProducts();       }, []);        const visibleProducts = useMemo(         () =>           products.filter(             (product) =>               (category === "TODOS" || product.category === category) &&               `${product.title} ${product.description}`.toLowerCase().includes(search.toLowerCase())           ),         [category, products, search]       );        const openWhatsApp = (product) => {         const message = product           ? `Hola, quiero comprar ${product.title} por S/${product.price}. ¿Me ayudas con el pago y la descarga segura?`           : "Hola, necesito más información y seguridad antes de comprar un software.";         window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, "_blank");       };        const handleImage = (event) => {         const file = event.target.files?.[0];         if (!file) return;         const reader = new FileReader();         reader.onload = () => setImagePreview(String(reader.result));         reader.readAsDataURL(file);       };        // El servidor valida las credenciales; no se exponen en el HTML.
+      };
+
+      useEffect(() => {
+        const startCatalogLoad = () => {
+          if (catalogRequestedRef.current) return;
+          catalogRequestedRef.current = true;
+          fetchProducts();
+        };
+
+        const catalogSection = document.getElementById("productos");
+        if (!catalogSection || !("IntersectionObserver" in window)) {
+          startCatalogLoad();
+          return;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            startCatalogLoad();
+          }
+        }, { rootMargin: "650px 0px", threshold: 0.01 });
+
+        observer.observe(catalogSection);
+        if (adminOpen) {
+          observer.disconnect();
+          startCatalogLoad();
+        }
+        return () => observer.disconnect();
+      }, [adminOpen]);
+
+       const visibleProducts = useMemo(         () =>           products.filter(             (product) =>               (category === "TODOS" || product.category === category) &&               `${product.title} ${product.description}`.toLowerCase().includes(search.toLowerCase())           ),         [category, products, search]       );        const openWhatsApp = (product) => {         const message = product           ? `Hola, quiero comprar ${product.title} por S/${product.price}. ¿Me ayudas con el pago y la descarga segura?`           : "Hola, necesito más información y seguridad antes de comprar un software.";         window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, "_blank");       };        const handleImage = (event) => {         const file = event.target.files?.[0];         if (!file) return;         const reader = new FileReader();         reader.onload = () => setImagePreview(String(reader.result));         reader.readAsDataURL(file);       };        // El servidor valida las credenciales; no se exponen en el HTML.
       const handleLoginSubmit = async (e) => {
         e.preventDefault();
         setLoginError("");
@@ -311,7 +386,13 @@
           category: String(data.get("category") || ""),
           description: String(data.get("description") || "").trim(),
           price: Number(data.get("price")),
-          image: imagePreview || (editingProduct && editingProduct.image) || "custom",
+          ...(imagePreview
+            ? { image: imagePreview }
+            : !editingProduct
+              ? { image: "custom" }
+              : editingProduct.image !== "uploaded"
+                ? { image: editingProduct.image || "custom" }
+                : {}),
           fileName: fileName || (editingProduct && editingProduct.fileName) || "",
         };
 
@@ -387,7 +468,71 @@
 
       return (         <div
           className={adminOpen ? "app-shell admin-open" : "app-shell"}
-        >           <div className="noise" />           <header className="site-header">             <a className="brand" href="#inicio" aria-label="Nullbyte inicio">               <span className="brand-mark">N</span>               <span>NULLBYTE</span>               <small>SOFTWARE MARKET</small>             </a>             <nav className={mobileOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegación principal">               <a href="#productos" onClick={() => setMobileOpen(false)}>CATÁLOGO</a>               <a href="#proceso" onClick={() => setMobileOpen(false)}>CÓMO FUNCIONA</a>               <button className="nav-admin" onClick={() => { setAdminOpen(true); setMobileOpen(false); }}>                 ACCESO ADMIN               </button>             </nav>             <button className="menu-button" aria-label="Abrir menú" onClick={() => setMobileOpen(!mobileOpen)}>               <Icon name={mobileOpen ? "close" : "menu"} />             </button>           </header>            <main>             <section className="hero" id="inicio">               <div className="hero-grid" />               <div className="hero-copy">                 <div className="eyebrow">                   <span /> SOFTWARE PARA AVANZAR                 </div>                 <h1>TECNOLOGÍA<br />SIN <em>RUIDO.</em></h1>                 <p>Herramientas digitales listas para usar. Compra simple, entrega directa y soporte humano cuando lo necesites.</p>                 <div className="hero-actions">                   <a className="primary-button" href="#productos">                     EXPLORAR SOFTWARE <Icon name="arrow" />                   </a>                   <button className="text-button" onClick={() => openWhatsApp()}>                     HABLAR CON UN ASESOR                   </button>                 </div>                 <div className="hero-trust">                   <span><Icon name="shield" size={18} /> COMPRA ASISTIDA</span>                   <span><Icon name="download" size={18} /> ENTREGA DIGITAL</span>                 </div>               </div>               <div className="terminal-card" aria-label="Vista previa del sistema">                 <div className="terminal-top">                   <span /><span /><span />                   <b>NULLBYTE://STORE</b>                 </div>                 <div className="terminal-body">                   <p><i>$</i> iniciando protocolo de compra...</p>                   <p><i>›</i> producto verificado <strong>[OK]</strong></p>                   <p><i>›</i> soporte disponible <strong>[OK]</strong></p>                   <p><i>›</i> descarga digital <strong>[READY]</strong></p>                   <div className="terminal-visual">                     <span className="orbit orbit-one" />                     <span className="orbit orbit-two" />                     <span className="core">NB</span>                   </div>                   <small>CONEXIÓN SEGURA // LIMA, PE</small>                 </div>               </div>             </section>              <section className="catalog-section" id="productos">               <div className="section-heading">                 <div>                   <span className="section-number">01</span>                   <h2>ELIGE TU HERRAMIENTA</h2>                 </div>                 <p>Soluciones seleccionadas para resolver problemas reales, sin suscripciones confusas.</p>               </div>               <div className="catalog-tools">                 <div className="category-tabs">                   {categories.map((item) => (                     <button className={category === item ? "active" : ""} key={item} onClick={() => setCategory(item)}>                       {item}                     </button>                   ))}                 </div>                 <label className="search-box">                   <Icon name="search" size={17} />                   <input aria-label="Buscar productos" placeholder="BUSCAR..." value={search} onChange={(event) => setSearch(event.target.value)} />                 </label>               </div>                {loading ? (                 <p className="empty-state">CARGANDO CATALOGO DESDE CLOUDFLARE D1...</p>               ) : (                 <div className="product-grid">                   {visibleProducts.map((product, index) => (                     <article className="product-card" key={product.id}>                       <div                         className={`product-art art-${product.image}`}                         style={product.image.startsWith("data:") ? { backgroundImage: `url(${product.image})` } : undefined}                       >                         <span className="product-index">0{index + 1}</span>                         <span className="product-category">{product.category}</span>                         {Boolean(product.featured) && <span className="featured">MÁS ELEGIDO</span>}                         {!product.image.startsWith("data:") && (                           <div className="software-window">                             <div className="software-bar"><i /><i /><i /></div>                             <div className="software-content"><span /><span /><span /><b /></div>                           </div>                         )}                       </div>                       <div className="product-info">                         <h3>{product.title}</h3>                         <p>{product.description}</p>                         <div className="product-bottom">                           <div>                             <small>PRECIO ÚNICO</small>                             <strong>S/ {product.price}</strong>                           </div>                           <button aria-label={`Ver ${product.title}`} onClick={() => setSelected(product)}>                             <Icon name="arrow" />                           </button>                         </div>                       </div>                     </article>                   ))}                 </div>               )}                {!loading && visibleProducts.length === 0 && (                 <p className="empty-state">NO ENCONTRAMOS RESULTADOS PARA TU BÚSQUEDA.</p>               )}             </section>              <section className="process-section" id="proceso">               <div className="section-heading dark-heading">                 <div>                   <span className="section-number">02</span>                   <h2>DIRECTO. CLARO. SEGURO.</h2>                 </div>               </div>               <div className="process-grid">                 {[                   ["01", "ELIGE", "Encuentra el software que encaja con tu negocio."],                   ["02", "CONFIRMA", "Coordinamos contigo el pago y verificamos la compra."],                   ["03", "DESCARGA", "Recibe tu acceso y guía de instalación de forma directa."],                 ].map(([number, title, description]) => (                   <div className="process-step" key={number}>                     <span>{number}</span>                     <h3>{title}</h3>                     <p>{description}</p>                   </div>                 ))}               </div>               <div className="security-banner">                 <div>                   <Icon name="shield" size={34} />                   <span>                     <strong>¿NECESITAS MÁS SEGURIDAD?</strong>                     <small>Habla directamente con nosotros antes de comprar.</small>                   </span>                 </div>                 <button onClick={() => openWhatsApp()}>                   CONTACTAR: +51 925 542 862 <Icon name="arrow" />                 </button>               </div>             </section>           </main>            <footer>             <a className="brand footer-brand" href="#inicio">               <span className="brand-mark">N</span>               <span>NULLBYTE</span>             </a>             <p>SOFTWARE ÚTIL. SOPORTE REAL. ENTREGA DIGITAL.</p>             <small>© 2025 NULLBYTE MARKET // TODOS LOS DERECHOS RESERVADOS</small>           </footer>            {selected && (             <div className="modal-backdrop" role="presentation" onMouseDown={() => setSelected(null)}>               <section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-title" onMouseDown={(event) => event.stopPropagation()}>                 <button className="close-button" aria-label="Cerrar" onClick={() => setSelected(null)}>                   <Icon name="close" />                 </button>                 <span className="modal-label">LICENCIA DIGITAL // {selected.category}</span>                 <h2 id="product-title">{selected.title}</h2>                 <p>{selected.description}</p>                 <ul>                   <li><Icon name="check" size={17} /> Entrega digital coordinada</li>                   <li><Icon name="check" size={17} /> Guía de instalación incluida</li>                   <li><Icon name="check" size={17} /> Soporte directo por WhatsApp</li>                 </ul>                 <div className="modal-purchase">                   <span>                     <small>TOTAL</small>                     <strong>S/ {selected.price}</strong>                   </span>                   <button onClick={() => openWhatsApp(selected)}>                     COMPRAR AHORA <Icon name="arrow" />                   </button>                 </div>               </section>             </div>           )}            {adminOpen && (             <div className="modal-backdrop" role="presentation" onMouseDown={() => setAdminOpen(false)}>               <section className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title" onMouseDown={(event) => event.stopPropagation()}>                 <button className="close-button" aria-label="Cerrar" onClick={() => setAdminOpen(false)}>                   <Icon name="close" />                 </button>                  {!isAuthenticated ? (                   <form onSubmit={handleLoginSubmit}>                     <span className="modal-label">PANEL PRIVADO</span>                     <h2 id="admin-title">ACCESO ADMIN</h2>                     <p className="admin-note">                       Introduce tus credenciales de administrador para gestionar productos.                     </p>                                          {loginError && (                       <div style={{ color: "var(--red)", marginTop: "12px", fontSize: "11px", fontFamily: "var(--mono)" }}>                         ⚠️ {loginError}                       </div>                     )}                      <label>                       USUARIO                       <input                          type="text"                          required                          placeholder="Usuario"                          value={loginUser}                         onChange={(e) => setLoginUser(e.target.value)}                       />                     </label>                     <label>                       CONTRASEÑA                       <input                          type="password"                          required                          placeholder="••••••••••"                          value={loginPass}                         onChange={(e) => setLoginPass(e.target.value)}                       />                     </label>                     <button className="admin-submit" type="submit">                       INICIAR SESIÓN <Icon name="arrow" />                     </button>                   </form>                 ) : (                   <div>                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>                       <span className="modal-label">SESIÓN ACTIVA</span>                       <button                          onClick={handleLogout}                          style={{ background: "transparent", border: "1px solid var(--red)", color: "var(--red)", padding: "5px 10px", fontSize: "10px", fontFamily: "var(--mono)" }}                       >                         CERRAR SESIÓN                       </button>                     </div>                      <form key={editingProduct ? "edit-" + editingProduct.id : "new-product"} onSubmit={saveProduct}>
+        >           <div className="noise" />           <header className="site-header">             <a className="brand" href="#inicio" aria-label="Nullbyte inicio">               <span className="brand-mark">N</span>               <span>NULLBYTE</span>               <small>SOFTWARE MARKET</small>             </a>             <nav className={mobileOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegación principal">               <a href="#productos" onClick={() => setMobileOpen(false)}>CATÁLOGO</a>               <a href="#proceso" onClick={() => setMobileOpen(false)}>CÓMO FUNCIONA</a>               <button className="nav-admin" onClick={() => { setAdminOpen(true); setMobileOpen(false); }}>                 ACCESO ADMIN               </button>             </nav>             <button className="menu-button" aria-label="Abrir menú" onClick={() => setMobileOpen(!mobileOpen)}>               <Icon name={mobileOpen ? "close" : "menu"} />             </button>           </header>            <main>             <section className="hero" id="inicio">               <div className="hero-grid" />               <div className="hero-copy">                 <div className="eyebrow">                   <span /> SOFTWARE PARA AVANZAR                 </div>                 <h1>TECNOLOGÍA<br />SIN <em>RUIDO.</em></h1>                 <p>Herramientas digitales listas para usar. Compra simple, entrega directa y soporte humano cuando lo necesites.</p>                 <div className="hero-actions">                   <a className="primary-button" href="#productos">                     EXPLORAR SOFTWARE <Icon name="arrow" />                   </a>                   <button className="text-button" onClick={() => openWhatsApp()}>                     HABLAR CON UN ASESOR                   </button>                 </div>                 <div className="hero-trust">                   <span><Icon name="shield" size={18} /> COMPRA ASISTIDA</span>                   <span><Icon name="download" size={18} /> ENTREGA DIGITAL</span>                 </div>               </div>               <div className="terminal-card" aria-label="Vista previa del sistema">                 <div className="terminal-top">                   <span /><span /><span />                   <b>NULLBYTE://STORE</b>                 </div>                 <div className="terminal-body">                   <p><i>$</i> iniciando protocolo de compra...</p>                   <p><i>›</i> producto verificado <strong>[OK]</strong></p>                   <p><i>›</i> soporte disponible <strong>[OK]</strong></p>                   <p><i>›</i> descarga digital <strong>[READY]</strong></p>                   <div className="terminal-visual">                     <span className="orbit orbit-one" />                     <span className="orbit orbit-two" />                     <span className="core">NB</span>                   </div>                   <small>CONEXIÓN SEGURA // LIMA, PE</small>                 </div>               </div>             </section>              <section className="catalog-section" id="productos">               <div className="section-heading">                 <div>                   <span className="section-number">01</span>                   <h2>ELIGE TU HERRAMIENTA</h2>                 </div>                 <p>Soluciones seleccionadas para resolver problemas reales, sin suscripciones confusas.</p>               </div>               <div className="catalog-tools">                 <div className="category-tabs">                   {categories.map((item) => (                     <button className={category === item ? "active" : ""} key={item} onClick={() => setCategory(item)}>                       {item}                     </button>                   ))}                 </div>                 <label className="search-box">                   <Icon name="search" size={17} />                   <input aria-label="Buscar productos" placeholder="BUSCAR..." value={search} onChange={(event) => setSearch(event.target.value)} />                 </label>               </div>                {loading && !catalogLoaded ? (
+                 <div className="product-grid catalog-skeletons" role="status" aria-label="Cargando catálogo">
+                   {Array.from({ length: 3 }, (_, index) => (
+                     <div className="catalog-skeleton" key={index} aria-hidden="true">
+                       <div className="skeleton-art" />
+                       <div className="skeleton-line skeleton-title" />
+                       <div className="skeleton-line" />
+                       <div className="skeleton-line skeleton-short" />
+                     </div>
+                   ))}
+                 </div>
+               ) : catalogError && !catalogLoaded ? (
+                 <div className="empty-state catalog-error" role="alert">
+                   <p>NO SE PUDO CARGAR EL CATÁLOGO.</p>
+                   <button type="button" className="admin-secondary" onClick={fetchProducts}>REINTENTAR</button>
+                 </div>
+               ) : !catalogLoaded ? (
+                 <p className="empty-state">EL CATÁLOGO SE PREPARA AL ACERCARTE.</p>
+               ) : (
+                 <div className="product-grid">                   {visibleProducts.map((product, index) => {
+                    const hasUploadedImage = product.image === "uploaded" ||
+                      (typeof product.image === "string" && product.image.startsWith("data:"));
+                    const imageSource = typeof product.image === "string" && product.image.startsWith("data:")
+                      ? product.image
+                      : CLOUDFLARE_WORKER_URL + "api/products/" + product.id + "/image";
+                    return (
+                      <article className="product-card" key={product.id}>
+                        <div className={"product-art " + (hasUploadedImage ? "art-custom" : "art-" + (product.image || "custom"))}>
+                          {hasUploadedImage && (
+                            <img
+                              className="product-art-image"
+                              src={imageSource}
+                              alt=""
+                              aria-hidden="true"
+                              loading="lazy"
+                              decoding="async"
+                              onError={(event) => { event.currentTarget.style.display = "none"; }}
+                            />
+                          )}
+                          <span className="product-index">0{index + 1}</span>
+                          <span className="product-category">{product.category}</span>
+                          {Boolean(product.featured) && <span className="featured">MÁS ELEGIDO</span>}
+                          {!hasUploadedImage && (
+                            <div className="software-window">
+                              <div className="software-bar"><i /><i /><i /></div>
+                              <div className="software-content"><span /><span /><span /><b /></div>
+                            </div>
+                          )}
+                        </div>
+                        <div className="product-info">
+                          <h3>{product.title}</h3>
+                          <p>{product.description}</p>
+                          <div className="product-bottom">
+                            <div>
+                              <small>PRECIO ÚNICO</small>
+                              <strong>S/ {product.price}</strong>
+                            </div>
+                            <button aria-label={"Ver " + product.title} onClick={() => setSelected(product)}>
+                              <Icon name="arrow" />
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}                 </div>               )}                {!loading && visibleProducts.length === 0 && (                 <p className="empty-state">NO ENCONTRAMOS RESULTADOS PARA TU BÚSQUEDA.</p>               )}             </section>              <section className="process-section" id="proceso">               <div className="section-heading dark-heading">                 <div>                   <span className="section-number">02</span>                   <h2>DIRECTO. CLARO. SEGURO.</h2>                 </div>               </div>               <div className="process-grid">                 {[                   ["01", "ELIGE", "Encuentra el software que encaja con tu negocio."],                   ["02", "CONFIRMA", "Coordinamos contigo el pago y verificamos la compra."],                   ["03", "DESCARGA", "Recibe tu acceso y guía de instalación de forma directa."],                 ].map(([number, title, description]) => (                   <div className="process-step" key={number}>                     <span>{number}</span>                     <h3>{title}</h3>                     <p>{description}</p>                   </div>                 ))}               </div>               <div className="security-banner">                 <div>                   <Icon name="shield" size={34} />                   <span>                     <strong>¿NECESITAS MÁS SEGURIDAD?</strong>                     <small>Habla directamente con nosotros antes de comprar.</small>                   </span>                 </div>                 <button onClick={() => openWhatsApp()}>                   CONTACTAR: +51 925 542 862 <Icon name="arrow" />                 </button>               </div>             </section>           </main>            <footer>             <a className="brand footer-brand" href="#inicio">               <span className="brand-mark">N</span>               <span>NULLBYTE</span>             </a>             <p>SOFTWARE ÚTIL. SOPORTE REAL. ENTREGA DIGITAL.</p>             <small>© 2025 NULLBYTE MARKET // TODOS LOS DERECHOS RESERVADOS</small>           </footer>            {selected && (             <div className="modal-backdrop" role="presentation" onMouseDown={() => setSelected(null)}>               <section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-title" onMouseDown={(event) => event.stopPropagation()}>                 <button className="close-button" aria-label="Cerrar" onClick={() => setSelected(null)}>                   <Icon name="close" />                 </button>                 <span className="modal-label">LICENCIA DIGITAL // {selected.category}</span>                 <h2 id="product-title">{selected.title}</h2>                 <p>{selected.description}</p>                 <ul>                   <li><Icon name="check" size={17} /> Entrega digital coordinada</li>                   <li><Icon name="check" size={17} /> Guía de instalación incluida</li>                   <li><Icon name="check" size={17} /> Soporte directo por WhatsApp</li>                 </ul>                 <div className="modal-purchase">                   <span>                     <small>TOTAL</small>                     <strong>S/ {selected.price}</strong>                   </span>                   <button onClick={() => openWhatsApp(selected)}>                     COMPRAR AHORA <Icon name="arrow" />                   </button>                 </div>               </section>             </div>           )}            {adminOpen && (             <div className="modal-backdrop" role="presentation" onMouseDown={() => setAdminOpen(false)}>               <section className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title" onMouseDown={(event) => event.stopPropagation()}>                 <button className="close-button" aria-label="Cerrar" onClick={() => setAdminOpen(false)}>                   <Icon name="close" />                 </button>                  {!isAuthenticated ? (                   <form onSubmit={handleLoginSubmit}>                     <span className="modal-label">PANEL PRIVADO</span>                     <h2 id="admin-title">ACCESO ADMIN</h2>                     <p className="admin-note">                       Introduce tus credenciales de administrador para gestionar productos.                     </p>                                          {loginError && (                       <div style={{ color: "var(--red)", marginTop: "12px", fontSize: "11px", fontFamily: "var(--mono)" }}>                         ⚠️ {loginError}                       </div>                     )}                      <label>                       USUARIO                       <input                          type="text"                          required                          placeholder="Usuario"                          value={loginUser}                         onChange={(e) => setLoginUser(e.target.value)}                       />                     </label>                     <label>                       CONTRASEÑA                       <input                          type="password"                          required                          placeholder="••••••••••"                          value={loginPass}                         onChange={(e) => setLoginPass(e.target.value)}                       />                     </label>                     <button className="admin-submit" type="submit">                       INICIAR SESIÓN <Icon name="arrow" />                     </button>                   </form>                 ) : (                   <div>                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>                       <span className="modal-label">SESIÓN ACTIVA</span>                       <button                          onClick={handleLogout}                          style={{ background: "transparent", border: "1px solid var(--red)", color: "var(--red)", padding: "5px 10px", fontSize: "10px", fontFamily: "var(--mono)" }}                       >                         CERRAR SESIÓN                       </button>                     </div>                      <form key={editingProduct ? "edit-" + editingProduct.id : "new-product"} onSubmit={saveProduct}>
                       <span className="modal-label">{editingProduct ? "EDICIÓN DE PRODUCTO" : "NUEVO PRODUCTO"}</span>
                       <h2 id="admin-title">{editingProduct ? "MODIFICAR PRODUCTO" : "SUBIR PRODUCTO"}</h2>
                       <div className="form-row">
@@ -442,7 +587,9 @@
                     </form>
                     <div className="admin-product-manager">
                       <h3>PRODUCTOS PUBLICADOS ({products.length})</h3>
-                      {products.length === 0 ? (
+                      {!catalogLoaded ? (
+                        <p className="admin-empty">{loading ? "Cargando productos..." : "Los productos aparecerán aquí al cargar el catálogo."}</p>
+                      ) : products.length === 0 ? (
                         <p className="admin-empty">Todavía no hay productos publicados.</p>
                       ) : (
                         <div className="admin-product-list">
