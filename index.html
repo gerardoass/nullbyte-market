@@ -342,6 +342,21 @@
     }
     .theme-toggle:hover { transform: rotate(-8deg); background: rgba(21,21,22,.06); }
     .theme-toggle:active { transform: scale(.94); }
+    /* Flecha de cada producto: abre la ficha de compra y debe conservar contraste en tema oscuro. */
+    :root[data-theme="dark"] .product-bottom button {
+      color: #fff !important;
+      background-color: #e7352c !important;
+      border: 1px solid #e7352c !important;
+    }
+    :root[data-theme="dark"] .product-bottom button:hover {
+      color: #fff !important;
+      background-color: #c9251e !important;
+      border-color: #c9251e !important;
+    }
+    :root[data-theme="dark"] .product-bottom button:active {
+      background-color: #b8211b !important;
+    }
+
     :root[data-theme="dark"] .hero-trust { color: #c9c7c1; }
     :root[data-theme="dark"] .modal-purchase button,
     :root[data-theme="dark"] .admin-submit,
