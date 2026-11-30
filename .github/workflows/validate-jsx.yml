@@ -1,0 +1,60 @@
+name: Validate frontend JSX
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - ".github/workflows/validate-jsx.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install JSX parser
+        run: npm install --no-save @babel/parser
+
+      - name: Parse inline Babel scripts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const parser = require('@babel/parser');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+            .filter(([, attrs]) => /type\\s*=\\s*["']text\\/babel["']/i.test(attrs))
+            .map(([, , code]) => code);
+
+          if (!scripts.length) {
+            console.error('No inline text/babel script was found in index.html');
+            process.exit(1);
+          }
+
+          let failed = false;
+          scripts.forEach((code, index) => {
+            try {
+              parser.parse(code, {
+                sourceType: 'script',
+                plugins: ['jsx'],
+                errorRecovery: false
+              });
+              console.log(`JSX script ${index + 1}: syntax OK`);
+            } catch (error) {
+              failed = true;
+              console.error(`JSX script ${index + 1}: ${error.message}`);
+            }
+          });
+
+          if (failed) process.exit(1);
+          NODE
